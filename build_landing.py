@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-source = Path("index.html")
-output = Path("docs/index.html")
-output.parent.mkdir(parents=True, exist_ok=True)
-output.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+output = Path("docs")
+output.mkdir(parents=True, exist_ok=True)
+(output / "index.html").write_bytes(Path("index.html").read_bytes())
+(output / "app.js").write_bytes(Path("app.js").read_bytes())

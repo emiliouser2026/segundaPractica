@@ -125,6 +125,14 @@ details p{padding:0 0 20px;color:#444;max-width:62ch}
 
 .cta{background:var(--red);text-align:center}
 .cta h2{margin:0 auto 12px;max-width:18ch}.cta p{margin-bottom:26px}
+.lead-form{max-width:680px;margin:0 auto 22px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;text-align:left}
+.lead-form label{display:grid;gap:5px;font-weight:700}
+.lead-form input{width:100%;min-height:48px;padding:12px 14px;border:2px solid transparent;border-radius:12px;font:500 1rem var(--b)}
+.lead-form input:focus{outline:3px solid #fff;outline-offset:2px}
+.lead-form button{min-height:48px}
+.lead-message{grid-column:1/-1;min-height:1.5em;margin:0!important;font-weight:700}
+.lead-message.error{color:#2b0008}
+.lead-form button:disabled{opacity:.7;cursor:wait}
 .cta .btn{background:#000;border-color:#000}.cta .btn:hover{background:#fff;color:#000;border-color:#fff}
 .cta .btn.out{background:transparent;border-color:#fff}.cta .btn.out:hover{background:#000;border-color:#000;color:#fff}
 .cta .btn+.btn{margin-left:10px}
@@ -137,7 +145,7 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  .burger{display:block}.nav .btn,.favcount{display:none}
  nav ul{display:none;position:absolute;top:68px;left:0;right:0;background:#000;flex-direction:column;padding:20px 22px;gap:14px;border-bottom:1px solid var(--line)}
  nav ul.open{display:flex}
- .fields{grid-template-columns:1fr}section{padding:62px 0}.cta .btn+.btn{margin:10px 0 0}
+ .fields{grid-template-columns:1fr}.lead-form{grid-template-columns:1fr}section{padding:62px 0}.cta .btn+.btn{margin:10px 0 0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -250,7 +258,12 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  <div class="w">
   <h2>Publica tu primera propiedad hoy</h2>
   <p>Empieza gratis o escríbenos y te ayudamos a configurar tu perfil.</p>
-  <a class="btn" href="#" id="reg">Crear cuenta de agente</a><a class="btn out" target="_blank" rel="noopener" href="https://wa.me/00000000000?text=Hola%2C%20quiero%20publicar%20en%20Habitatsoft">Escribir por WhatsApp</a>
+  <form class="lead-form" id="lead-form">
+   <label for="lead-name">Tu nombre<input id="lead-name" name="nombre" autocomplete="name" minlength="2" maxlength="120" required></label>
+   <label for="lead-email">Tu correo<input id="lead-email" name="correo" type="email" autocomplete="email" maxlength="254" required></label>
+   <button class="btn" type="submit">Solicitar contacto</button>
+   <p class="lead-message" id="lead-message" aria-live="polite"></p>
+  </form><a class="btn out" target="_blank" rel="noopener" href="https://wa.me/00000000000?text=Hola%2C%20quiero%20publicar%20en%20Habitatsoft">Escribir por WhatsApp</a>
  </div>
 </section>
 </main>
@@ -258,13 +271,7 @@ footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const P=[
-{n:"Departamento con balcón",z:"Equipetrol, Santa Cruz",o:"Venta",t:"Departamento",p:95000,h:2,b:2,m:78,a:"Camila R."},
-{n:"Casa familiar con jardín",z:"Zona Norte, Cochabamba",o:"Venta",t:"Casa",p:168000,h:4,b:3,m:210,a:"Diego M."},
-{n:"Monoambiente amoblado",z:"Sopocachi, La Paz",o:"Alquiler",t:"Departamento",p:320,h:1,b:1,m:34,a:"Valeria S."},
-{n:"Local en avenida principal",z:"Centro, Cochabamba",o:"Alquiler",t:"Local",p:750,h:0,b:1,m:60,a:"Diego M."},
-{n:"Casa de 3 dormitorios",z:"Sacaba, Cochabamba",o:"Alquiler",t:"Casa",p:480,h:3,b:2,m:120,a:"Camila R."},
-{n:"Local comercial en esquina",z:"Equipetrol, Santa Cruz",o:"Venta",t:"Local",p:210000,h:0,b:2,m:95,a:"Valeria S."}];
+let P=[];
 const I={Departamento:'<rect x="18" y="8" width="44" height="64"/><path d="M28 22h8M44 22h8M28 38h8M44 38h8M28 54h8M44 54h8"/>',Casa:'<path d="M8 38 40 10l32 28M16 32v40h48V32"/><path d="M34 72V50h12v22"/>',Local:'<path d="M10 28h60l-6-16H16zM14 28v44h52V28"/><path d="M30 72V48h20v24"/>'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const grid=$('#grid');let op="todas",tipo="todos",zona="",ord="0",favs=new Set();
@@ -291,10 +298,12 @@ $('#search').onsubmit=e=>{e.preventDefault();op=$('.op[aria-pressed="true"]').da
 $('#reset').onclick=()=>{op="todas";tipo="todos";zona="";$('#q').value="";$('#tipo').value="todos";$$('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.f==="todas"));draw()};
 $$('.who button').forEach(b=>b.onclick=()=>{$$('.who button').forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);$('#'+x.dataset.p).hidden=!on})});
 $$('[data-plan]').forEach(b=>b.onclick=()=>{toast("Plan "+b.dataset.plan+" seleccionado");$('#contacto').scrollIntoView()});
-$('#reg').onclick=e=>{e.preventDefault();toast("Aquí conecta tu formulario de registro")};
+
 const bg=$('#burger'),mn=$('#menu');bg.onclick=()=>{bg.setAttribute('aria-expanded',mn.classList.toggle('open'))};
 mn.onclick=e=>{if(e.target.tagName==='A')mn.classList.remove('open')};
 draw();
+window.renderProperties=properties=>{P=properties;draw()};
 </script>
+<script src="app.js" defer></script>
 </body>
 </html>
